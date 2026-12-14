@@ -13,12 +13,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const FORMULA = [
   "CHARACTER LOCK FORMULA",
-  "1 IDENTITY SHEET (once): front + face close-up + 3/4 view, plain bg. Anchors: face, hair+color, eyes, outfit+colors, signature prop, palette, proportions. = CHAR_REF; never regen it.",
+  "1 IDENTITY SHEET (once): front + face close-up + 3/4 view, plain bg. Anchors: face, hair+color, eyes, outfit+colors, signature prop, palette, proportions. = CHAR_REF; never regen.",
   '2 SHOT PROMPT: [CHAR_REF] + action + camera (size/angle/lens) + lighting + style + "same face, same outfit". Negative: new face, outfit change, extra fingers, text, watermark.',
   "3 CONTINUITY: fixed seed; image-to-video from keyframes; lock first+last frame per clip; state table (wardrobe, prop hand, bg, light); cut on matching action; ONE variable per regen.",
   "4 VOICE: one profile (timbre/pace/accent); voiceover first, lips sync to it; ambience bed, music ducked under dialogue; SFX on action beats.",
-  "5 QC: frames at 0/25/50/75/100%: face/outfit/prop/fingers; flicker -> re-lock keyframes; upscale last; export 1080x1920, 24fps, -14 LUFS.",
-  "FIX: face drift -> raise ref weight + close-up; outfit swap -> repeat anchors verbatim; morphing hands -> simpler action, shorter clip.",
+  "5 QC: frames at 0/25/50/75/100%: face/outfit/prop/fingers; flicker -> re-lock keyframes + frame interpolation; upscale last; export 1080x1920, 24fps, -14 LUFS.",
+  "FIX: face drift -> LoRA/ref weight up + close-up; outfit swap -> repeat anchors verbatim; morphing hands -> simple action, short clip.",
 ].join("\n");
 
 // The gate accepts UTF-8 text of 1 to 1000 characters, not only white
@@ -41,6 +41,8 @@ function checkGate(text: string): void {
     "lock first+last frame",
     "voiceover first",
     "0/25/50/75/100%",
+    "frame interpolation",
+    "LoRA/ref weight up",
     "1080x1920",
     "-14 LUFS",
   ];
